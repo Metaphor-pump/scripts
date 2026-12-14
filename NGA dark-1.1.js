@@ -1,0 +1,498 @@
+// ==UserScript==
+// @name         NGA 夜间模式
+// @namespace    http://tampermonkey.net/
+// @version      1.1
+// @author       Metaphor
+// @description  方便摸鱼
+// @match        *://bbs.nga.cn/*
+// @match        *://ngabbs.com/*
+// @match        *://nga.178.com/*
+// @license      MIT
+// @icon         data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==
+// @grant        GM_addStyle
+// @downloadURL https://update.greasyfork.org/scripts/440447/NGA%20%E5%A4%9C%E9%97%B4%E6%A8%A1%E5%BC%8F.user.js
+// @updateURL https://update.greasyfork.org/scripts/440447/NGA%20%E5%A4%9C%E9%97%B4%E6%A8%A1%E5%BC%8F.meta.js
+// ==/UserScript==
+
+(function() {
+    GM_addStyle(
+        `
+  body {
+      --backGround1: #323232;/* 引用，弹窗底色 */
+      --backGround2: #262624;/* 浅一层的阅读背景 */
+      --backGround3: #20201f;/* 大背景底色 */
+      --hyperlink: #a9b7c6;
+      --hyperlink-hover: #e1ad88;
+      --font-color: #e1ddd4;
+      --nga-secondary-text: #a9a49b;
+      --nga-divider: #353431;
+      --nga-post-divider: #4b4944;
+      --nga-accent-surface: #302a26;
+      --nga-quote-rule: #5a483c;
+      }
+  html body{
+    background-color: var(--backGround3) !important;
+    color: var(--font-color);
+  }
+
+  /* 无侧栏时保留响应式的对称留白 */
+  #mc {
+    box-sizing: border-box;
+    max-width: calc(100% - 2 * clamp(2px, (100vw - 740px) / 2, 140px));
+    margin-inline: auto;
+  }
+
+  /* 宽窗口的站内快捷导航 */
+  .nga-board-nav {
+    display: none;
+  }
+  #mc.nga-loading-board-menu > div:has(a.hovernoline[title*="锁定"] + a[href*="thread.php?fid="]) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  @media (min-width: 1020px) {
+    body:has(> .nga-board-nav) #mc {
+      max-width: none;
+      margin-inline: 210px 90px;
+    }
+    .nga-board-nav {
+      display: block;
+      position: fixed;
+      z-index: 2;
+      inset-block-start: clamp(72px, 17vh, 140px);
+      inset-inline-start: 12px;
+      box-sizing: border-box;
+      width: 184px;
+      max-height: 65vh;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .nga-board-nav a {
+      display: block;
+      padding: 7px 6px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+    .nga-board-nav a:is(:hover, :focus-visible) {
+      background: var(--backGround2);
+    }
+    .nga-board-nav .nga-current-board {
+      background: var(--nga-accent-surface);
+      color: var(--hyperlink-hover) !important;
+      font-weight: bold;
+    }
+    .nga-board-nav .nga-nav-divider {
+      margin: 8px 6px;
+      border: 0;
+      border-top: 1px solid var(--nga-divider);
+    }
+  }
+
+  /* 超链接颜色：导航，翻页，用户名 */
+  .stdbtn a , a{color:var(--hyperlink) !important}
+  .stdbtn a:hover , a:hover {color:var(--hyperlink-hover) !important}
+
+  /* 导航栏/翻页：底色、边框 */
+  .innerbg {background: var(--backGround3) !important;}
+  .stdbtn {box-shadow: 0 0 15px -3px black !important;}
+  .stdbtn a {border-color: transparent;background: var(--backGround3) !important;}
+
+  /* 搜索栏 */
+  textarea, select, input[type="text"], input:not([type]) {
+      border: 0px;
+      box-shadow: 0 0 2px 0 #bbb inset;
+      background: var(--backGround3);
+      color:var(--font-color);
+  }
+  /* 搜索框 */
+  .single_ttip2 {border:0px !important;left: 960px !important;box-shadow: 0 0 15px -3px black !important;border-radius: 20px!important;}
+  .single_ttip2 .div2 {background-color: var(--backGround1) !important;border:0px;border-radius: 10px!important;}
+
+  /* 更多框 */
+  .single_ttip2 .tip_title {height:0em; border-bottom: none;}
+  .single_ttip2 .div2 {background: var(--backGround1);border:none}
+  .single_ttip2 .div2 .div3 .ltxt .group {border-top: 0px solid transparent !important;}
+  .block_txt_big {
+      line-height: 1.6em;
+      margin: 0.1em;
+      text-align: left;
+      padding: 0em 0em 0em 0em !important;
+      height: 2em !important;
+      background: var(--backGround1) !important;
+      display:inline-block;
+      font-size: 12px;
+  }
+  .block_txt_big.title {width: auto !important;float: none !important;}
+  .block_txt_big.title span{transform: none !important;;}
+  .single_ttip2 .colored_text_btn{background-color: var(--backGround1) !important;}
+  .single_ttip2 .group img{display: none !important;}
+  /* 按钮 */
+  button {background: var(--font-color);}
+
+  /* 去除banner图 */
+  #custombg {margin-bottom: 0px !important;display: none;}
+  #mainmenu{margin-bottom: 20px !important;}
+
+
+  /* 面包屑用文字和分隔符，当前页码保留浅暖色底 */
+  #m_nav .nav {
+    border-block-end: 1px solid var(--nga-divider);
+  }
+  :is(#m_nav, #b_nav) :is(.nav_root, .nav_link, .nav_spr) {
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  :is(#m_nav, #b_nav) .nav_spr {
+    display: block;
+    height: auto;
+    padding-inline: 2px;
+    color: var(--nga-secondary-text);
+  }
+  :is(#m_nav, #b_nav) .nav_spr span {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    vertical-align: baseline;
+  }
+  :is(#m_nav, #b_nav) .nav_root {
+    color: var(--hyperlink-hover) !important;
+  }
+  :is(#mainmenu, #m_pbtntop, #m_pbtnbtm) .stdbtn {
+    box-shadow: none !important;
+  }
+  :is(#m_pbtntop, #m_pbtnbtm) .stdbtn a {
+    background: transparent !important;
+    border: 0;
+  }
+  :is(#pagebtop, #pagebbtm) a.invert {
+    background: var(--nga-accent-surface) !important;
+    color: var(--hyperlink-hover) !important;
+    border-radius: 1em;
+  }
+  .haveCustomBackground #m_pbtntop .stdbtn {background:transparent;border:0px solid transparent;}
+  /* 板块卡片 */
+  #m_pbtnbtm+div,#m_fopts+div{background-color: var(--backGround1) !important;border: 0px solid transparent !important;}
+
+
+  /* 隐藏边线 */
+  .forumbox {border-spacing:0px;border-color: transparent !important;}
+
+  /* 人物栏 回复 */
+  .forumbox {background-color:var(--backGround1) !important;}
+  #m_posts {border: 0px;}
+  .row1 .c1, .row1 .c2, .row1 .c3, .row1 .c4{background-color:var(--backGround2);}
+  .row2 .c1, .row2 .c2, .row2 .c3, .row2 .c4{background-color:var(--backGround3);}
+  .c3 div, .c4 div{background-color: #454545 !important;}
+
+  /* 楼层 */
+  /* .block_txt_c0 {background: transparent;} */
+  /* 点赞 */
+  /* .block_txt_c2 {background: transparent;} */
+  /* 改动 */
+  /* .block_txt_c3 {background: transparent;color: #888;} */
+  /* 拇指 */
+  /* .white {color:var(--font-color)} */
+
+  /* 浮动栏 */
+  .stdbtn {background:transparent;border: 0px;box-shadow: 0 0 15px -3px black;}
+
+
+  /* 用户栏宽度 */
+  .forumbox .postrow .c1 {width:17%;}
+  /* 作者栏只常显 UID，悬停或聚焦时展开附加资料 */
+  .forumbox .postrow .posterinfo {
+    position: relative;
+  }
+  .forumbox .postrow .posterinfo > div:first-child > :is(.right, a[name="uid"]),
+  .forumbox .postrow .posterinfo > .stat {
+    visibility: hidden;
+  }
+  .forumbox .postrow .posterinfo > .stat_spacer {
+    display: none;
+  }
+  .forumbox .postrow .posterinfo > .stat {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    width: max(100%, 13rem);
+    margin: 0 !important;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--backGround1);
+    box-shadow: 0 3px 12px #0008;
+    text-align: start;
+  }
+  .forumbox .postrow .posterinfo:is(:hover, :focus-within) > div:first-child > :is(.right, a[name="uid"]),
+  .forumbox .postrow .posterinfo:is(:hover, :focus-within) > .stat {
+    visibility: visible;
+  }
+  /* 将作者资料放到点赞区域前，折叠后只占 UID 的宽度 */
+  .forumbox .postrow > .nga-empty-author {
+    display: none;
+  }
+  .forumbox .postrow .nga-inline-author {
+    display: inline-block !important;
+    margin-inline-end: 0.65em;
+  }
+  .forumbox .postrow .nga-inline-author > .stat {
+    width: 13rem;
+    padding-block-start: 2em;
+  }
+  .forumbox .postrow .nga-inline-author > div:first-child > :is(.right, a[name="uid"]) {
+    position: absolute;
+    z-index: 3;
+    inset-block-start: calc(100% + 4px);
+  }
+  .forumbox .postrow .nga-inline-author > div:first-child > .right {
+    inset-inline-start: 10rem;
+  }
+  .forumbox .postrow .nga-inline-author > div:first-child > a[name="uid"] {
+    inset-inline-start: 8px;
+  }
+  /* 经验条 */
+  .r_container {display: none;}
+  /* 用户栏隐藏头像 */
+  .postrow .avatar, .msgread .avatar {display: none;}
+  /* 用户栏昵称优化 */
+  .block_txt {
+    min-width: auto !important;
+    background-color: transparent !important;
+    color:var(--hyperlink) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .small_colored_text_btn{
+    background-color: transparent !important;
+  }
+
+  /* 帖子列表标题、正文和楼中楼的阅读间距 */
+  #m_threads .topicrow > td.c2,
+  #m_posts .postrow > td.c2 {
+    padding-inline: clamp(12px, 1.25vw, 18px);
+  }
+  #m_posts .postrow > td.c2 {
+    padding-block-end: 20px;
+  }
+  #m_threads .topicrow > td.c2 a.topic,
+  #m_posts .postrow > td.c2 .postcontent {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  #m_threads .topicrow > td {
+    padding-block: 8px;
+  }
+  #m_posts td.comment_c_2 {
+    padding-block: 10px 16px;
+    padding-inline: 12px;
+  }
+  #m_posts [id^="postcomment__"] {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* 帖子列表和楼层以细线分隔，共用页面背景 */
+  #m_threads .forumbox:has(.topicrow),
+  #m_posts_c > table.postbox {
+    background: transparent !important;
+    box-shadow: none;
+  }
+  #m_threads .topicrow > td,
+  #m_posts .postrow > :is(.c1, .c2) {
+    background: transparent !important;
+  }
+  #m_threads .topicrow > td {
+    border: 0;
+    border-block-end: 1px solid var(--nga-post-divider) !important;
+  }
+  #m_threads .topicrow > :is(.c3, .c4) div {
+    background: transparent !important;
+  }
+  #m_threads .topicrow a.topic:not(:hover) {
+    color: var(--font-color) !important;
+  }
+  #m_threads .topicrow a.topic.red:not(:hover) {
+    color: var(--hyperlink-hover) !important;
+  }
+  #m_posts_c > table.postbox {
+    margin-block: 0;
+    border-block-end: 1px solid var(--nga-post-divider) !important;
+  }
+  #m_posts .postrow [id^="postInfo"] {
+    color: var(--nga-secondary-text);
+  }
+  /* 去除POST右上角3个ICON */
+  /* .small_colored_text_btn , .inlineBlock {display: none  !important;} */
+  /* 去除"改动分割线“ */
+  .forumbox .postrow .c2 .subtitle {display: none;}
+  /* 正文图片去边框 */
+  img {outline: 0px !important;}
+  /* 正文折叠部分 */
+  .collapse_btn {width:fit-content;border-top:0px;border-bottom:0px;background: #161616;border-radius: 7px;box-shadow: 0 0 3px 0px #454545}
+  .collapse_content {width:fit-content;border-bottom: 0px;background: #161616;border-radius: 7px;box-shadow: 0 0 3px 0px #454545;}
+  /* 正文隐藏签名 */
+  .sigline , [id ^= "postsign"] {display: none !important;}
+  /* 正文引用 */
+  .quote {background:var(--backGround1) !important;border:0px; padding: 0.3em 0.3em}
+  /* 楼中楼与引用用低对比底色、细竖线和小圆角 */
+  .comment_c_1, .comment_c_2 {border: 0em !important;background:var(--backGround1) !important;}
+  #m_posts td.comment_c_1 {
+    background: transparent !important;
+  }
+  #m_posts td.comment_c_2,
+  #m_posts .postcontent .quote {
+    background: var(--backGround2) !important;
+    border-inline-start: 2px solid var(--nga-quote-rule) !important;
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+  }
+
+  /* 搜索页,首页 */
+  #indexblock, .catetitle, .contentBlock, .catenew .b2, .catenew .b3, .catenew .b4, .catenew {background-color: var(--backGround1) !important;}
+  .catenew {border:0px solid; box-shadow: 0 0 15px -3px black !important; padding:0;margin:8px 0 0 0;}
+  #sub_forums {background-color: var(--backGround1) !important;border: 1px solid var(--backGround1) !important;}
+  #m_threads #sub_forums {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #m_threads #sub_forums > .c {
+    background-color: transparent !important;
+  }
+  .headline  {display: none !important;}  /* 隐藏首页图片 */
+
+  /* 表格 */
+  table , table td{border-color: #454545 !important;}
+
+  /* 表情反色 */
+  .smile_ac {filter:invert(0.5);}
+        `
+    );
+
+    function readBoard(link) {
+        const url = new URL(link.href);
+        const id = url.searchParams.get('fid');
+        const name = link.textContent.trim();
+        if (url.origin === location.origin && url.pathname === '/thread.php'
+            && /^-?[0-9]+$/.test(id) && name) {
+            return { id, name };
+        }
+        return null;
+    }
+
+    function addBoardNavigation() {
+        const main = document.getElementById('mc');
+        const menuTrigger = document.querySelector('#m_nav .nav_root');
+        if (!main || !menuTrigger) return;
+
+        const breadcrumbs = [...document.querySelectorAll('#m_nav a[href*="fid="]')];
+        const current = breadcrumbs.map(readBoard).filter(Boolean).at(-1);
+        if (!current) return;
+
+        const navigation = document.createElement('nav');
+        navigation.className = 'nga-board-nav';
+        navigation.setAttribute('aria-label', 'NGA 快捷导航');
+
+        function addLink(parent, name, href) {
+            const link = document.createElement('a');
+            link.textContent = name;
+            link.href = href;
+            parent.append(link);
+            return link;
+        }
+
+        const currentLink = addLink(navigation, current.name, '/thread.php?fid=' + current.id);
+        currentLink.className = 'nga-current-board';
+        if (location.pathname === '/thread.php') currentLink.setAttribute('aria-current', 'page');
+
+        const boards = document.createElement('div');
+        boards.setAttribute('role', 'group');
+        boards.setAttribute('aria-label', '常用版面');
+        navigation.append(boards);
+
+        const divider = document.createElement('hr');
+        divider.className = 'nga-nav-divider';
+        navigation.append(divider);
+        addLink(navigation, '论坛首页', '/');
+        addLink(navigation, '收藏的主题', '/thread.php?favor=1');
+        document.body.append(navigation);
+
+        const leaf = 'a.hovernoline[title*="锁定"] + a[href*="thread.php?fid="]';
+        let lastList = '';
+        const dispatch = (type, bubbles) => menuTrigger.dispatchEvent(new MouseEvent(type, {
+            bubbles,
+            relatedTarget: document.body
+        }));
+
+        function closeInitialMenu() {
+            if (!main.classList.contains('nga-loading-board-menu')) return;
+            dispatch('mouseout', true);
+            dispatch('mouseleave', false);
+            main.classList.remove('nga-loading-board-menu');
+        }
+
+        function syncCommonBoards() {
+            const menu = main.querySelector(':scope > div:has(> span > span > ' + leaf + ')');
+            if (!menu) return false;
+
+            const items = [...menu.querySelectorAll(':scope > span > span > a[href*="thread.php?fid="]')]
+                .map(readBoard)
+                .filter(Boolean);
+            const list = JSON.stringify(items);
+            if (list !== lastList) {
+                lastList = list;
+                boards.replaceChildren();
+                for (const item of items) {
+                    if (item.id !== current.id) {
+                        addLink(boards, item.name, '/thread.php?fid=' + item.id);
+                    }
+                }
+            }
+            closeInitialMenu();
+            return true;
+        }
+
+        new MutationObserver(syncCommonBoards).observe(main, { childList: true, subtree: true });
+        if (!syncCommonBoards()) {
+            main.classList.add('nga-loading-board-menu');
+            dispatch('mouseover', true);
+            if (!syncCommonBoards()) dispatch('mouseenter', false);
+            window.setTimeout(closeInitialMenu, 1000);
+        }
+    }
+
+    addBoardNavigation();
+
+    function movePostAuthors() {
+        for (const author of document.querySelectorAll('#m_posts .postrow > .c1 > .posterinfo')) {
+            const authorCell = author.parentElement;
+            const post = authorCell.parentElement;
+            const votes = post.querySelector(
+                ':scope > .c2 > [id^="postcontentandsubject"] > div:first-child > .goodbad'
+            );
+            if (!votes) continue;
+
+            author.classList.add('nga-inline-author');
+            votes.before(author);
+            authorCell.classList.add('nga-empty-author');
+        }
+    }
+
+    movePostAuthors();
+
+    // 从列表打开帖子时，NGA 会在当前文档里异步创建或替换楼层容器。
+    new MutationObserver(records => {
+        const addedPosts = records.some(({ target, addedNodes }) => addedNodes.length > 0 && (
+            target.closest('#m_posts') || [...addedNodes].some(node =>
+                node instanceof Element && (node.id === 'm_posts' || node.querySelector('#m_posts'))
+            )
+        ));
+        if (addedPosts) movePostAuthors();
+    }).observe(document.body, { childList: true, subtree: true });
+})();
