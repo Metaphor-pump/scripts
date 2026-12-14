@@ -26,6 +26,9 @@
       --font-color: #e1ddd4;
       --nga-secondary-text: #a9a49b;
       --nga-divider: #353431;
+      --nga-content-surface: #242422;
+      --nga-odd-post-surface: #292b2d;
+      --nga-sidebar-surface: #2b2926;
       --nga-post-divider: #4b4944;
       --nga-accent-surface: #302a26;
       --nga-quote-rule: #5a483c;
@@ -66,6 +69,8 @@
       max-height: 65vh;
       overflow-y: auto;
       padding: 6px;
+      border-radius: 12px;
+      background: var(--nga-sidebar-surface);
       font-size: 13px;
       line-height: 1.4;
     }
@@ -297,10 +302,10 @@
     line-height: 1.7;
   }
 
-  /* 帖子列表和楼层以细线分隔，共用页面背景 */
+  /* 帖子列表和楼层以细线分隔，正文使用独立底色 */
   #m_threads .forumbox:has(.topicrow),
   #m_posts_c > table.postbox {
-    background: transparent !important;
+    background: var(--nga-content-surface) !important;
     box-shadow: none;
   }
   #m_threads .topicrow > td,
@@ -323,6 +328,9 @@
   #m_posts_c > table.postbox {
     margin-block: 0;
     border-block-end: 1px solid var(--nga-post-divider) !important;
+  }
+  #m_posts_c > table.postbox:has(.postrow.row1) {
+    background-color: var(--nga-odd-post-surface) !important;
   }
   #m_posts .postrow [id^="postInfo"] {
     color: var(--nga-secondary-text);
