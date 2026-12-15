@@ -56,7 +56,8 @@
   @media (min-width: 1020px) {
     body:has(> .nga-board-nav) #mc {
       max-width: none;
-      margin-inline: 210px 90px;
+      /* 加上原站两侧各 10px 的内侧留白，正文距窗口两边各 220px。 */
+      margin-inline: 210px;
     }
     .nga-board-nav {
       display: block;
