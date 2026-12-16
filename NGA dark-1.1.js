@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NGA 夜间模式
 // @namespace    http://tampermonkey.net/
-// @version      1.1
+// @version      1.2
 // @author       Metaphor
 // @description  方便摸鱼
 // @match        *://bbs.nga.cn/*
@@ -24,6 +24,7 @@
       --hyperlink: #a9b7c6;
       --hyperlink-hover: #e1ad88;
       --font-color: #e1ddd4;
+      --nga-reading-text: #bdb8af;
       --nga-secondary-text: #a9a49b;
       --nga-divider: #353431;
       --nga-content-surface: #242422;
@@ -298,6 +299,9 @@
     padding-block: 10px 16px;
     padding-inline: 12px;
   }
+  #m_posts :is(.postcontent, [id^="postsubject"], [id^="postcomment__"]) {
+    color: var(--nga-reading-text);
+  }
   #m_posts [id^="postcomment__"] {
     font-size: 15px;
     line-height: 1.7;
@@ -321,7 +325,7 @@
     background: transparent !important;
   }
   #m_threads .topicrow a.topic:not(:hover) {
-    color: var(--font-color) !important;
+    color: var(--nga-reading-text) !important;
   }
   #m_threads .topicrow a.topic.red:not(:hover) {
     color: var(--hyperlink-hover) !important;
