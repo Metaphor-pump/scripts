@@ -114,13 +114,167 @@
       background: var(--backGround3);
       color:var(--font-color);
   }
-  /* 搜索框 */
-  .single_ttip2 {border:0px !important;left: 960px !important;box-shadow: 0 0 15px -3px black !important;border-radius: 20px!important;}
-  .single_ttip2 .div2 {background-color: var(--backGround1) !important;border:0px;border-radius: 10px!important;}
+  /* 顶栏保留原站的按钮高度和弹窗锚点 */
+  #mainmenu { container-type: inline-size; height: auto !important; }
+  @container (max-width: 739px) {
+    #mainmenu .stdbtn, #mainmenu .innerbg, #mainmenu .innerbg > div:not(.clear) {
+      height: auto !important;
+    }
+    #mainmenu .innerbg {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    #mainmenu .innerbg > div:not(.clear) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #mainmenu .stdbtn .innerbg a.mmdefault {
+      padding-inline: 6px !important;
+      font-size: 13px;
+    }
+    #mainmenu .innerbg #menusearchinput {
+      width: 110px !important;
+      margin-right: 4px;
+    }
+  }
+  #mainmenu .innerbg {
+    background: var(--nga-content-surface) !important;
+    border-radius: 0 0 12px 12px;
+    box-shadow: inset 0 -1px var(--nga-post-divider);
+  }
+  #mainmenu .stdbtn a.mmdefault {
+    background: transparent !important;
+    color: var(--nga-reading-text) !important;
+    border-color: transparent !important;
+    text-decoration: none;
+    font-size: 14px;
+    padding-inline: clamp(8px, 1.1vw, 18px);
+  }
+  #mainmenu .stdbtn a.mmdefault:is(.active, :hover, :focus-visible) {
+    color: var(--hyperlink-hover) !important;
+    background: var(--nga-accent-surface) !important;
+    box-shadow: inset 0 -2px var(--hyperlink-hover);
+  }
+  #mainmenu a[href="/"] > svg.iconfont {
+    fill: var(--hyperlink-hover) !important;
+    height: 38px !important;
+    vertical-align: middle;
+    margin-top: 5px;
+  }
+  #mainmenu #menusearchinput {
+    box-sizing: border-box;
+    width: clamp(116px, 13vw, 192px) !important;
+    height: 32px;
+    margin-right: 10px;
+    border: 1px solid var(--nga-post-divider);
+    border-radius: 16px;
+    padding: 0 13px;
+    box-shadow: none;
+    background: var(--backGround3);
+    text-align: left;
+    color: var(--nga-reading-text);
+  }
+  #menusearchinput::placeholder { color: var(--nga-secondary-text); }
+  #mainmenu #menusearchinput:focus {
+    border-color: var(--hyperlink-hover);
+    outline: 2px solid var(--nga-quote-rule);
+  }
+  /* 弹窗由 NGA 根据触发按钮定位，避免在窄窗口中偏出屏幕 */
+  .single_ttip2 {
+    background: var(--nga-sidebar-surface) !important;
+    border: 0 !important;
+    box-shadow: 0 0 0 1px var(--nga-post-divider), 0 10px 26px #0005 !important;
+    border-radius: 12px !important;
+  }
+  .single_ttip2 .div2 {
+    background: var(--nga-sidebar-surface) !important;
+    color: var(--nga-reading-text);
+    border: 0;
+    border-radius: 12px !important;
+  }
+  .single_ttip2 .tip_title { background: transparent !important; }
+  .single_ttip2 .tip_title .colored_text_btn {
+    background: transparent !important;
+    z-index: 1;
+  }
+  .single_ttip2 .tip_title svg { fill: currentColor !important; }
+  .single_ttip2:has(#startmenu) .div2 {
+    max-height: calc(100dvh - 152px);
+    overflow: auto;
+    padding-block: 10px;
+  }
+  #startmenu td {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+  }
+  #startmenu td:not(.last) {
+    background: var(--nga-content-surface) !important;
+    border-radius: 8px;
+  }
+  #startmenu .item {
+    border-radius: 7px;
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+  #startmenu .item a {
+    color: var(--nga-reading-text) !important;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  #startmenu .item:is(:hover, :focus-within) { background: var(--backGround1) !important; }
+  #startmenu .item:is(:hover, :focus-within) a,
+  #startmenu .arrow { color: var(--hyperlink-hover) !important; }
+  #usernamebg {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: auto !important;
+    padding: 12px 16px !important;
+    border-top: 1px solid var(--nga-post-divider);
+    border-radius: 0 0 12px 12px;
+    background: var(--nga-accent-surface) !important;
+    color: var(--hyperlink-hover) !important;
+    text-transform: none;
+  }
+  #usernamebg :is(.name, .id) {
+    height: auto !important;
+    line-height: 1.5 !important;
+    color: inherit;
+    font-size: 16px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #usernamebg .id {
+    flex-shrink: 0;
+    font-size: 12px !important;
+    font-weight: normal;
+    color: var(--nga-secondary-text);
+  }
+  #usernamebg .id::before { content: "UID "; }
+  .single_ttip2 .div3:has(form) {
+    accent-color: var(--hyperlink-hover);
+    color-scheme: dark;
+    line-height: 2.5;
+  }
+  .single_ttip2 .div3 :is(button, select) {
+    color: var(--nga-reading-text);
+    background: var(--backGround3);
+    border: 1px solid var(--nga-post-divider);
+    border-radius: 6px;
+    box-shadow: none;
+    padding-block: 4px;
+  }
+  .single_ttip2 .div3 button:is(:hover, :focus-visible) {
+    color: var(--hyperlink-hover);
+    border-color: currentColor;
+  }
 
   /* 更多框 */
   .single_ttip2 .tip_title {height:0em; border-bottom: none;}
-  .single_ttip2 .div2 {background: var(--backGround1);border:none}
   .single_ttip2 .div2 .div3 .ltxt .group {border-top: 0px solid transparent !important;}
   .block_txt_big {
       line-height: 1.6em;
@@ -614,6 +768,10 @@
     }
 
     addBoardNavigation();
+
+    // 原站用全角空格右移占位符，窄窗口会截掉提示文字。
+    const searchInput = document.getElementById('menusearchinput');
+    if (searchInput) searchInput.placeholder = searchInput.placeholder.trim();
 
     function movePostAuthors() {
         for (const author of document.querySelectorAll('#m_posts .postrow > .c1 > .posterinfo')) {
