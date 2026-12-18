@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NGA 夜间模式
 // @namespace    http://tampermonkey.net/
-// @version      1.2
+// @version      1.3
 // @author       Metaphor
 // @description  方便摸鱼
 // @match        *://bbs.nga.cn/*
