@@ -402,9 +402,106 @@
     border-end-end-radius: 8px;
   }
 
-  /* 搜索页,首页 */
+  /* 首页：以整个分区为单位，合并原站分开的标题和版面列表。 */
+  body:has(#m_cate5) #minWidthSpacer {
+    max-width: 100%;
+  }
+  #mc:has(#m_cate5) #m_nav .bbsinfo {
+    color: var(--nga-secondary-text) !important;
+  }
+  #m_cate5 :is(#indexBlockLeft, #indexBlockRight) {
+    container-type: inline-size;
+  }
+  #m_cate5 .indexblock:has(.contentBlock) {
+    display: flow-root;
+    margin-block: 12px;
+    background: var(--nga-content-surface);
+    border-radius: 12px;
+  }
+  #m_cate5 .catenew {
+    border: 0;
+    box-shadow: none !important;
+    padding: 0;
+    margin: 0;
+  }
+  #m_cate5 :is(.catenew, .contentBlock, .contentBlock .c) {
+    background-color: transparent !important;
+  }
+  #m_cate5 .catenew .catetitle {
+    box-sizing: border-box;
+    height: auto !important;
+    margin: 0;
+    padding: 9px 16px !important;
+    line-height: 1.5 !important;
+    font-size: 16px !important;
+    color: var(--hyperlink-hover) !important;
+    background: var(--nga-sidebar-surface) !important;
+    border: 0;
+    border-bottom: 1px solid var(--nga-post-divider);
+    border-radius: 12px 12px 0 0;
+    text-shadow: none;
+  }
+  #m_cate5 #indexBlockfast .catetitle {
+    background: var(--nga-accent-surface) !important;
+  }
+  #m_cate5 .contentBlock {
+    padding: 8px;
+  }
+  #m_cate5 .catenew h3.catetitle {
+    clear: both;
+    font-size: 14px !important;
+    padding: 7px 8px !important;
+    color: var(--nga-secondary-text) !important;
+    background: transparent !important;
+    border-color: var(--nga-divider);
+  }
+  #m_cate5 .contentBlock .c {
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  #m_cate5 .contentBlock .c .uitxt1 {
+    color: var(--nga-reading-text) !important;
+    font-size: 14px;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+  #m_cate5 .contentBlock .c .b {
+    height: 36px;
+    overflow: hidden;
+    text-wrap: balance;
+  }
+  #m_cate5 .contentBlock .c p:not(:has(input)) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 0;
+  }
+  #m_cate5 .contentBlock .c p {
+    color: var(--nga-secondary-text) !important;
+    font-size: 12px;
+  }
+  #m_cate5 .contentBlock .c:is(:hover, :focus-within) {
+    background-color: var(--nga-odd-post-surface) !important;
+  }
+  #m_cate5 .contentBlock .c:is(:hover, :focus-within) .uitxt1 {
+    color: var(--hyperlink-hover) !important;
+  }
+  @container (max-width: 519px) {
+    #m_cate5 .contentBlock .c { width: 50% !important; }
+  }
+  @container (max-width: 349px) {
+    #m_cate5 .contentBlock .c { width: 100% !important; }
+  }
+  @media (max-width: 959px) {
+    #m_cate5 :is(#indexBlockLeft, #indexBlockRight) {
+      width: 100% !important;
+      float: none !important;
+    }
+  }
+
+  /* 搜索页和子版面 */
   #indexblock, .catetitle, .contentBlock, .catenew .b2, .catenew .b3, .catenew .b4, .catenew {background-color: var(--backGround1) !important;}
-  .catenew {border:0px solid; box-shadow: 0 0 15px -3px black !important; padding:0;margin:8px 0 0 0;}
+  .catenew:not(:where(#m_cate5 *)) {border:0; box-shadow: 0 0 15px -3px black !important; padding:0;margin:8px 0 0 0;}
   #sub_forums {background-color: var(--backGround1) !important;border: 1px solid var(--backGround1) !important;}
   #m_threads #sub_forums {
     background: transparent !important;
