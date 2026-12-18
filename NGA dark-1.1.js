@@ -331,6 +331,10 @@
     color: var(--hyperlink-hover) !important;
   }
   #m_posts_c > table.postbox {
+    /* 先按正文区域分配列宽，避免原图尺寸撑开整层。 */
+    table-layout: fixed;
+    width: 100%;
+    box-sizing: border-box;
     margin-block: 0;
     border-block-end: 1px solid var(--nga-post-divider) !important;
   }
@@ -346,6 +350,38 @@
   .forumbox .postrow .c2 .subtitle {display: none;}
   /* 正文图片去边框 */
   img {outline: 0px !important;}
+  #m_posts .nga-image-fold {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+  }
+  #m_posts .nga-image-fold > summary {
+    width: fit-content;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--nga-content-surface);
+    color: var(--hyperlink);
+    font-size: 13px;
+    line-height: 1.8;
+    cursor: pointer;
+  }
+  #m_posts .nga-image-fold > summary:is(:hover, :focus-visible) {
+    color: var(--hyperlink-hover);
+  }
+  #m_posts .nga-image-fold[open] {
+    display: block;
+    contain: inline-size;
+  }
+  #m_posts :is(.postcontent, .quote, .comment_c_2, [id^="postcomment__"])
+    img:not([class*="smile"], [src*="/smile/"]) {
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: 75vh !important;
+    object-fit: contain;
+  }
   /* 正文折叠部分 */
   .collapse_btn {width:fit-content;border-top:0px;border-bottom:0px;background: #161616;border-radius: 7px;box-shadow: 0 0 3px 0px #454545}
   .collapse_content {width:fit-content;border-bottom: 0px;background: #161616;border-radius: 7px;box-shadow: 0 0 3px 0px #454545;}
@@ -497,7 +533,33 @@
         }
     }
 
+    function foldReplyImages() {
+        // NGA 的懒加载附件和内部占位图都可能使用 about:blank。
+        const images = document.querySelectorAll(
+            '#m_posts :is(.quote, .comment_c_2, [id^="postcomment__"]) img'
+        );
+        for (const img of images) {
+            if (img.closest('.nga-image-fold') || img.matches('[class*="smile"], [src*="/smile/"]')) continue;
+            const source = img.dataset.srclazy || img.dataset.srcorg || img.getAttribute('src');
+            if (!source || source === 'about:blank' || img.style.display === 'none') continue;
+
+            const fold = document.createElement('details');
+            fold.className = 'nga-image-fold';
+            const label = document.createElement('summary');
+            label.textContent = '展开图片';
+            fold.addEventListener('toggle', () => {
+                label.textContent = fold.open ? '收起图片' : '展开图片';
+                if (fold.open && (!img.src || img.src === 'about:blank')) img.src = source;
+            });
+            const link = img.closest('a');
+            const content = link && link.childElementCount === 1 && !link.textContent.trim() ? link : img;
+            content.before(fold);
+            fold.append(label, content);
+        }
+    }
+
     movePostAuthors();
+    foldReplyImages();
 
     // 从列表打开帖子时，NGA 会在当前文档里异步创建或替换楼层容器。
     new MutationObserver(records => {
@@ -506,6 +568,9 @@
                 node instanceof Element && (node.id === 'm_posts' || node.querySelector('#m_posts'))
             )
         ));
-        if (addedPosts) movePostAuthors();
+        if (addedPosts) {
+            movePostAuthors();
+            foldReplyImages();
+        }
     }).observe(document.body, { childList: true, subtree: true });
 })();
