@@ -653,6 +653,78 @@
     }
   }
 
+  /* 只调整搜索结果，普通版面也复用了 topicrows。 */
+  #mc:has(#m_nav .nav_link[href*="key="]) {
+    @media (max-width: 680px) {
+      :is(#pagebtop, #pagebbtm) {
+        max-width: 100%;
+        overflow-x: auto;
+      }
+      #topicrows .topicrow {
+        display: grid;
+        grid-template-columns: 44px repeat(2, minmax(0, 1fr));
+      }
+      #topicrows .topicrow > .c1 {
+        grid-row: 1 / 3;
+        align-content: center;
+      }
+      #topicrows .topicrow > .c2 {
+        grid-column: 2 / 4;
+        padding: 10px 8px 4px;
+        border-bottom: none !important;
+        overflow-wrap: anywhere;
+      }
+      #topicrows .topicrow > :is(.c1,.c2,.c3,.c4) {
+        width: auto;
+        min-width: 0;
+      }
+      #topicrows .topicrow > :is(.c3,.c4) {
+        padding: 0 8px 8px;
+        text-align: left;
+      }
+    }
+    #topicrows {
+      border-collapse: separate;
+      border-radius: 12px;
+      border: none;
+    }
+    #topicrows .topicrow.row2 { background: var(--nga-odd-post-surface); }
+    #topicrows .topicrow:is(:hover, :focus-within) { background: var(--nga-accent-surface); }
+    #topicrows .topicrow > td { padding-block: 11px; }
+    #topicrows > tbody:last-of-type .topicrow:last-child > td { border-bottom: none !important; }
+    #topicrows .topicrow .replies {
+      display: inline-block;
+      min-width: 2em;
+      padding: 2px 5px;
+      font-size: 13px !important;
+      line-height: 1.6;
+      border-radius: 12px;
+      background: var(--backGround3);
+      color: var(--hyperlink) !important;
+    }
+    #topicrows .topicrow :is(.c3,.c4,.silver) {
+      color: var(--nga-secondary-text) !important;
+      line-height: 1.65;
+    }
+    #topicrows .c2 > span:has(> a[href*="key="]) {
+      background: var(--nga-sidebar-surface) !important;
+      border-radius: 6px !important;
+    }
+    :is(#pagebtop, #pagebbtm) a:hover {
+      background: var(--nga-accent-surface) !important;
+      border-radius: 1em;
+    }
+  }
+  #m_nav .nav_link[data-nga-query]::after {
+    content: "“" attr(data-nga-query) "”";
+    margin-inline-start: 10px;
+    color: var(--hyperlink-hover);
+  }
+  ::highlight(nga-search) {
+    color: var(--hyperlink-hover);
+    background-color: var(--nga-quote-rule);
+  }
+
   /* 搜索页和子版面 */
   #indexblock, .catetitle, .contentBlock, .catenew .b2, .catenew .b3, .catenew .b4, .catenew {background-color: var(--backGround1) !important;}
   .catenew:not(:where(#m_cate5 *)) {border:0; box-shadow: 0 0 15px -3px black !important; padding:0;margin:8px 0 0 0;}
@@ -773,6 +845,31 @@
     const searchInput = document.getElementById('menusearchinput');
     if (searchInput) searchInput.placeholder = searchInput.placeholder.trim();
 
+    // 使用文字范围高亮，保留原始标题链接和 NGA 的分页行为。
+    function showSearchQuery() {
+        const link = document.querySelector('#m_nav .nav_link[href*="key="]');
+        const query = link && new URL(link.href).searchParams.get('key')?.trim();
+        if (!query) return;
+        link.dataset.ngaQuery = query;
+        if (!window.CSS?.highlights || !window.Highlight) return;
+        const matches = new Highlight();
+        const keyword = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+        for (const title of document.querySelectorAll('#topicrows a.topic')) {
+            const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                for (const match of node.data.matchAll(keyword)) {
+                    const range = new Range();
+                    range.setStart(node, match.index);
+                    range.setEnd(node, match.index + match[0].length);
+                    matches.add(range);
+                }
+            }
+        }
+        CSS.highlights.set('nga-search', matches);
+    }
+    showSearchQuery();
+
     function movePostAuthors() {
         for (const author of document.querySelectorAll('#m_posts .postrow > .c1 > .posterinfo')) {
             const authorCell = author.parentElement;
@@ -818,6 +915,11 @@
 
     // 从列表打开帖子时，NGA 会在当前文档里异步创建或替换楼层容器。
     new MutationObserver(records => {
+        if (records.some(({target, addedNodes}) => addedNodes.length && (
+            target.closest('#m_nav, #m_threads') || [...addedNodes].some(node =>
+                node instanceof Element && (node.matches('#m_nav, #m_threads') || node.querySelector('#m_nav, #m_threads'))
+            )
+        ))) showSearchQuery();
         const addedPosts = records.some(({ target, addedNodes }) => addedNodes.length > 0 && (
             target.closest('#m_posts') || [...addedNodes].some(node =>
                 node instanceof Element && (node.id === 'm_posts' || node.querySelector('#m_posts'))
